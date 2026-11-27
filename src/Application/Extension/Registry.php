@@ -41,7 +41,7 @@ final class Registry implements ExtensionRegistry
     /** @var list<ClassEnricher> */
     private array $classEnrichers = [];
 
-    /** @var array<string, string> enricher object hash → extension name */
+    /** @var array<int, string> enricher object id → extension name */
     private array $owners = [];
 
     /** @var array<int|string, TypeModel> */
@@ -86,13 +86,13 @@ final class Registry implements ExtensionRegistry
     public function addPropertyEnricher(PropertyEnricher $enricher): void
     {
         $this->propertyEnrichers[] = $enricher;
-        $this->owners[spl_object_hash($enricher)] = $this->current;
+        $this->owners[spl_object_id($enricher)] = $this->current;
     }
 
     public function addClassEnricher(ClassEnricher $enricher): void
     {
         $this->classEnrichers[] = $enricher;
-        $this->owners[spl_object_hash($enricher)] = $this->current;
+        $this->owners[spl_object_id($enricher)] = $this->current;
     }
 
     public function addFormat(string $format, FormatMapping $mapping): void
@@ -193,7 +193,7 @@ final class Registry implements ExtensionRegistry
                 $returned = $this->attributes($enricher->enrichProperty($context));
             } catch (Throwable $exception) {
                 $context->diagnostics()->error(
-                    sprintf('Extension "%s" failed on property "%s": %s', $this->owners[spl_object_hash($enricher)], $context->property()->wireName(), $exception->getMessage()),
+                    sprintf('Extension "%s" failed on property "%s": %s', $this->owners[spl_object_id($enricher)], $context->property()->wireName(), $exception->getMessage()),
                     $context->schema()->location(),
                 );
 
@@ -202,7 +202,7 @@ final class Registry implements ExtensionRegistry
 
             if ($returned === null) {
                 $context->diagnostics()->error(
-                    sprintf('Extension "%s" returned something other than a list of attributes for property "%s".', $this->owners[spl_object_hash($enricher)], $context->property()->wireName()),
+                    sprintf('Extension "%s" returned something other than a list of attributes for property "%s".', $this->owners[spl_object_id($enricher)], $context->property()->wireName()),
                     $context->schema()->location(),
                 );
             } else {
@@ -224,7 +224,7 @@ final class Registry implements ExtensionRegistry
                 $returned = $this->attributes($enricher->enrichClass($context));
             } catch (Throwable $exception) {
                 $context->diagnostics()->error(
-                    sprintf('Extension "%s" failed on class %s: %s', $this->owners[spl_object_hash($enricher)], $context->class()->name()->fqcn(), $exception->getMessage()),
+                    sprintf('Extension "%s" failed on class %s: %s', $this->owners[spl_object_id($enricher)], $context->class()->name()->fqcn(), $exception->getMessage()),
                     $context->schema()->location(),
                 );
 
@@ -233,7 +233,7 @@ final class Registry implements ExtensionRegistry
 
             if ($returned === null) {
                 $context->diagnostics()->error(
-                    sprintf('Extension "%s" returned something other than a list of attributes for class %s.', $this->owners[spl_object_hash($enricher)], $context->class()->name()->fqcn()),
+                    sprintf('Extension "%s" returned something other than a list of attributes for class %s.', $this->owners[spl_object_id($enricher)], $context->class()->name()->fqcn()),
                     $context->schema()->location(),
                 );
             } else {

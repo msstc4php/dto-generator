@@ -11,6 +11,12 @@ use PHPUnit\Framework\TestCase;
 
 final class FileDocumentLoaderTest extends TestCase
 {
+    /**
+     * Rejected by the decoder's own budget or, since the symfony/yaml fix of 2026-11 (5.4.56, 6.4.50, 7.4.23, 8.1.11),
+     * by the parser's alias limit, which strikes first.
+     */
+    private const ALIAS_BOMB = '/its YAML aliases expand to more than \\d+ values|Maximum number of nodes expanded by collection aliases/';
+
     private const DIR = __DIR__ . '/../../Fixtures/Documents';
 
     private const EXPECTED = ['openapi' => '3.1.0', 'components' => ['schemas' => ['User' => ['type' => 'object']]]];
@@ -202,7 +208,7 @@ final class FileDocumentLoaderTest extends TestCase
     public function testRejectsAliasesThatExpandBeyondTheLimitBeforeTakingTheMarksOff(): void
     {
         $this->expectException(DocumentLoadFailed::class);
-        $this->expectExceptionMessage('aliases expand to more than');
+        $this->expectExceptionMessageMatches(self::ALIAS_BOMB);
 
         // A key after "?" sends the document through the rewrite, whose result is walked to take the marks off.
         $yaml = "openapi: 3.1.0\n? k\n: v\nl0: &l0 [1, 2, 3, 4, 5, 6]\n";
@@ -222,7 +228,7 @@ final class FileDocumentLoaderTest extends TestCase
         }
 
         $this->expectException(DocumentLoadFailed::class);
-        $this->expectExceptionMessage('its YAML aliases expand to more than 1000000 values');
+        $this->expectExceptionMessageMatches(self::ALIAS_BOMB);
 
         (new FileDocumentLoader())->load($this->file('bomb.yaml', $yaml));
     }
@@ -246,7 +252,7 @@ final class FileDocumentLoaderTest extends TestCase
     public function testRejectsOneValueBeyondAMillion(): void
     {
         $this->expectException(DocumentLoadFailed::class);
-        $this->expectExceptionMessage('its YAML aliases expand to more than 1000000 values');
+        $this->expectExceptionMessageMatches(self::ALIAS_BOMB);
 
         (new FileDocumentLoader())->load($this->file('million.yaml', $this->aliases(27026, 36, '') . "one: 1\n"));
     }
