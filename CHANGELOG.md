@@ -6,6 +6,19 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-11-27
+
+### Fixed
+
+- PHP 8.6: the extension registry keys enrichers by `spl_object_id()`; `spl_object_hash()` is deprecated there, and
+  the deprecation made every extension fail to register.
+- The tests of YAML alias bombs accept the rejection by the symfony/yaml parser itself, which since its fix of
+  2026-11 (5.4.56, 6.4.50, 7.4.23, 8.1.11) stops such a document before the decoder's own budget does.
+
+### Changed
+
+- CI runs on PHP 8.6 too.
+
 ## [1.18.0] - 2026-10-28
 
 ### Added
@@ -563,7 +576,8 @@ First release.
 - A manifest per output directory: stale classes are deleted, files without the `@generated` header are never
   overwritten.
 
-[Unreleased]: https://github.com/msstc4php/dto-generator/compare/v1.18.0...HEAD
+[Unreleased]: https://github.com/msstc4php/dto-generator/compare/v1.18.1...HEAD
+[1.18.1]: https://github.com/msstc4php/dto-generator/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/msstc4php/dto-generator/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/msstc4php/dto-generator/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/msstc4php/dto-generator/compare/v1.15.0...v1.16.0
