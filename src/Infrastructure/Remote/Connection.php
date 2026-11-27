@@ -64,7 +64,7 @@ final class Connection
         }
 
         if (!is_resource($stream)) {
-            throw new FetchFailed($failure . ($warnings === [] ? (($error ?? '') === '' ? 'the connection failed' : (string) $error) : implode('; ', $warnings)));
+            throw new FetchFailed($failure . ($warnings === [] ? (($error ?? '') === '' ? 'the connection failed' : $error) : implode('; ', $warnings)));
         }
 
         return new self($stream, $deadline, $timeout);

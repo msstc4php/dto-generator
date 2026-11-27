@@ -15,6 +15,10 @@ All notable changes to this package are documented here. The format follows
 - The tests of YAML alias bombs accept the rejection by the symfony/yaml parser itself, which since its fix of
   2026-11 (5.4.56, 6.4.50, 7.4.23, 8.1.11) stops such a document before the decoder's own budget does.
 
+- The test of a broken cache index expects PHP's own JSON error text: PHP 8.6 adds where the error is.
+- `rector.php` skips the rules Rector 2.9 removed only where they still exist; Rector 2.9 drops a redundant cast in
+  `Connection`.
+
 ### Changed
 
 - CI runs on PHP 8.6 too.

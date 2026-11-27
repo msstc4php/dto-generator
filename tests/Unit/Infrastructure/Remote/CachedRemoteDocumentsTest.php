@@ -178,9 +178,10 @@ final class CachedRemoteDocumentsTest extends TestCase
     public static function brokenIndexes(): array
     {
         $entry = ['file' => str_repeat('a', 64) . '.yaml', 'fetchedAt' => '2026-10-10T12:00:00Z', 'sha256' => str_repeat('b', 64)];
+        $conflict = "<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> theirs\n";
 
         return [
-            'merge conflict' => ["<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> theirs\n", 'is not valid JSON (Syntax error); fix or delete it.'],
+            'merge conflict' => [$conflict, 'is not valid JSON (' . self::jsonError($conflict) . '); fix or delete it.'],
             'not an object' => ['"x"', 'holds an entry that is not {file, fetchedAt, sha256}; fix or delete it.'],
             'entry not an object' => [(string) json_encode(['https://a/' => 'x']), 'holds an entry that is not {file, fetchedAt, sha256}; fix or delete it.'],
             'numeric key' => [(string) json_encode([$entry]), 'holds an entry that is not {file, fetchedAt, sha256}; fix or delete it.'],
@@ -193,6 +194,16 @@ final class CachedRemoteDocumentsTest extends TestCase
             'hash of another type' => [(string) json_encode(['https://a/' => ['sha256' => 1] + $entry]), 'holds an entry that is not {file, fetchedAt, sha256}; fix or delete it.'],
             'no time' => [(string) json_encode(['https://a/' => ['fetchedAt' => null] + $entry]), 'holds an entry that is not {file, fetchedAt, sha256}; fix or delete it.'],
         ];
+    }
+
+    /**
+     * PHP's own wording: 8.6 adds where the syntax error is ("Syntax error near location 1:1").
+     */
+    private static function jsonError(string $json): string
+    {
+        json_decode($json);
+
+        return json_last_error_msg();
     }
 
     /**

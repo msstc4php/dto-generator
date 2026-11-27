@@ -40,9 +40,10 @@ return RectorConfig::configure()
         UseClassKeywordForClassNameResolutionRector::class => [__DIR__ . '/tests/Unit/Application/Service/Model/CollectionsBuildTest.php', __DIR__ . '/tests/Unit/Application/Service/Model/EnrichTest.php'],
         NewlineAfterStatementRector::class,
         CatchExceptionNameMatchingTypeRector::class,
+        // Both rules below were removed in Rector 2.9: skipped only where they still exist (the tools run on PHP 8.4).
         // `@return static` on AbstractEnum factories is what types subclasses; it is not redundant with `: self`.
-        RemoveDuplicatedReturnSelfDocblockRector::class,
+        ...(\class_exists(RemoveDuplicatedReturnSelfDocblockRector::class) ? [RemoveDuplicatedReturnSelfDocblockRector::class] : []),
         // The re-indexing loop in listOf() is not a plain copy on PHP 8.0+ (named args reach the variadic).
-        ForeachItemsAssignToEmptyArrayToAssignRector::class => [__DIR__ . '/src/Domain/Model/ArgumentValue.php'],
+        ...(\class_exists(ForeachItemsAssignToEmptyArrayToAssignRector::class) ? [ForeachItemsAssignToEmptyArrayToAssignRector::class => [__DIR__ . '/src/Domain/Model/ArgumentValue.php']] : []),
     ])
 ;
